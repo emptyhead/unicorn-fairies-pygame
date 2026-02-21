@@ -2,7 +2,6 @@ import pygame
 
 from .entities.fairy import Fairy
 from .entities.unicorn import Unicorn
-from .settings import WIDTH, HEIGHT
 
 class State:
     """Base class for all game states."""
@@ -31,8 +30,9 @@ class PlayingState(State):
             Unicorn("Sparkle", "A magical pink unicorn", 50, x=200, y=200),
             Unicorn("Rosella", "A magical yellow unicorn", 50, x=250, y=200),
         ]
+        screen_w, screen_h = self.game.screen.get_size()
         for u in self.unicorns:
-            u.wander_bounds = (WIDTH, HEIGHT)
+            u.wander_bounds = (screen_w, screen_h)
         # create a fairy and draw on screen
         self.fairy = Fairy("Fairy", "Description", 10, x=100, y=100)
 
