@@ -1,5 +1,6 @@
 from .baseEntity import BaseEntity
 from .sprite_factory import create_unicorn_sprite
+from ..settings import SHOW_NEED_BARS, SHOW_NAME, SHOW_DESCRIPTION, INVERT_NEED_BARS
 import pygame
 import random
 
@@ -26,7 +27,7 @@ class Unicorn(BaseEntity):
     # Bar display settings
     BAR_HEIGHT = 8
     BAR_SPACING = 2
-    BAR_OFFSET_Y = -25  # Position bars above the sprite
+    INFO_MARGIN = 5  # Distance between info bottom and sprite top
     
     # Colors for each need bar (stat letter, bar color)
     NEED_BAR_COLORS = {
@@ -89,14 +90,11 @@ class Unicorn(BaseEntity):
         self.original_image = self.image.copy()
         self.facing_right = True
 
-        # Individual display flags
-        self.show_need_bars = True      # When True, need bars are drawn above the sprite
-        self.show_name = True           # When True, the unicorn's name is drawn above the sprite
-        self.show_description = True    # When True, the unicorn's description is drawn above the sprite
-
-        # Need bar display flag — when True, bars deplete as needs increase (full = healthy)
-        # When False (default), bars fill as needs increase (full = urgent need)
-        self.invert_need_bars = True
+        # Individual display flags (defaults from settings)
+        self.show_need_bars = SHOW_NEED_BARS
+        self.show_name = SHOW_NAME
+        self.show_description = SHOW_DESCRIPTION
+        self.invert_need_bars = INVERT_NEED_BARS
 
         # Wander state machine variables
         self.wander_state = 'idle'                          # 'idle' | 'moving' | 'paused'
@@ -256,6 +254,31 @@ class Unicorn(BaseEntity):
             'sleep_need': self.sleep_need
         }
     
+    def _calculate_info_height(self) -> int:
+        """Calculate the total height of all visible info elements.
+        
+        Returns:
+            Total height in pixels needed for all visible elements (bars + text).
+        """
+        height = 0
+        padding = 2
+        
+        if self.show_need_bars:
+            # 4 bars, each BAR_HEIGHT, with BAR_SPACING between them
+            height += 4 * self.BAR_HEIGHT + 3 * self.BAR_SPACING
+        
+        name_font = pygame.font.Font(None, 18)
+        desc_font = pygame.font.Font(None, 14)
+        
+        if self.show_name:
+            name_surface = name_font.render(self.name, True, (255, 255, 255))
+            height += name_surface.get_height() + padding
+        if self.show_description:
+            desc_surface = desc_font.render(self.description, True, (200, 200, 200))
+            height += desc_surface.get_height() + padding
+        
+        return height
+
     def draw_info(self, surface: pygame.Surface):
         """Draw the unicorn's name and/or description above the need bars.
 
@@ -270,19 +293,23 @@ class Unicorn(BaseEntity):
         desc_font = pygame.font.Font(None, 14)
         padding = 2
 
-        # Anchor point: top of the need bars (or top of sprite if bars are hidden)
-        bars_top = self.rect.top + self.BAR_OFFSET_Y
+        # Anchor point: bottom of info area is INFO_MARGIN above sprite top
+        # If bars are shown, start text above them; otherwise start at the anchor
+        if self.show_need_bars:
+            # Need bars take up: 4 * BAR_HEIGHT + 3 * BAR_SPACING
+            bars_height = 4 * self.BAR_HEIGHT + 3 * self.BAR_SPACING
+            current_bottom = self.rect.top - self.INFO_MARGIN - bars_height - padding
+        else:
+            current_bottom = self.rect.top - self.INFO_MARGIN
 
         # Build the list of surfaces to stack, bottom-most first
-        # Each entry is (surface, rendered_surface) — we stack upward
         stack = []
         if self.show_description:
             stack.append(desc_font.render(self.description, True, (200, 200, 200)))
         if self.show_name:
             stack.append(name_font.render(self.name, True, (255, 255, 255)))
 
-        # Draw from bottom to top, starting just above the bars
-        current_bottom = bars_top - padding
+        # Draw from bottom to top
         for surf in stack:
             rect = surf.get_rect(centerx=self.rect.centerx, bottom=current_bottom)
             surface.blit(surf, rect)
@@ -301,8 +328,14 @@ class Unicorn(BaseEntity):
         # Get the sprite width
         sprite_width = self.rect.width
         
-        # Starting Y position for bars (above the sprite)
-        start_y = self.rect.top + self.BAR_OFFSET_Y
+        # Calculate total bars height: 4 bars with 3 spacings
+        total_bars_height = 4 * self.BAR_HEIGHT + 3 * self.BAR_SPACING
+        
+        # Bottom of bars is INFO_MARGIN above sprite top
+        bars_bottom = self.rect.top - self.INFO_MARGIN
+        
+        # Starting Y position (top of first bar) - bars grow upward from bottom
+        start_y = bars_bottom - total_bars_height
         
         # Order: love, play, food, sleep
         needs = [

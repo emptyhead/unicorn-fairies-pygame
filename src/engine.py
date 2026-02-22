@@ -11,11 +11,6 @@ class Game:
         self.running = True
         self.delta_time = 0  # Time since last frame in seconds
 
-        # Global display settings
-        self.invert_need_bars = True   # When True, need bars deplete instead of fill
-        self.show_need_bars = True      # When True, need bars are drawn above unicorns
-        self.show_name = True           # When True, unicorn name is drawn above the sprite
-        self.show_description = True    # When True, unicorn description is drawn above the sprite
 
         self.state = MenuState(self)
 
@@ -29,6 +24,9 @@ class Game:
             for event in events:
                 if event.type == pygame.QUIT:
                     self.running = False
+                elif event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_ESCAPE:
+                        self.running = False
 
             # Calculate delta time before update
             self.delta_time = self.clock.tick(FPS) / 1000.0  # Convert ms to seconds
