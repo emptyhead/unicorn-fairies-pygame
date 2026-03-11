@@ -1,5 +1,5 @@
 from .baseEntity import BaseEntity
-from .sprite_factory import create_fairy_sprite
+from ..helpers.spriteFactory import create_fairy_sprite
 
 
 class Fairy(BaseEntity):

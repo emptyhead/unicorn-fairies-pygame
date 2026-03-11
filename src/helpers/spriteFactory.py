@@ -3,6 +3,7 @@ Sprite factory module for creating procedural and asset-based sprites.
 """
 import pygame
 import os
+import math
 
 
 def create_procedural_fairy(size=(50, 50), color=(255, 200, 150), wing_color=(200, 230, 255)):
@@ -123,7 +124,6 @@ def create_fairy_sprite(name: str, size=(50, 50), color=(255, 200, 150), wing_co
             return create_procedural_fairy(size=size, color=color, wing_color=wing_color)
         return asset_sprite
 
-
 def create_procedural_unicorn(size=(60, 60), color=(240, 240, 255), mane_color=(255, 105, 180), horn_color=(255, 215, 0)):
     """
     Creates a procedural unicorn sprite using pygame drawing primitives.
@@ -137,6 +137,9 @@ def create_procedural_unicorn(size=(60, 60), color=(240, 240, 255), mane_color=(
     Returns:
         pygame.Surface with the unicorn sprite drawn on it
     """
+
+    size = (120, 120)  # Override size for better proportions --- IGNORE ---
+
     width, height = size
     surface = pygame.Surface(size, pygame.SRCALPHA)
     

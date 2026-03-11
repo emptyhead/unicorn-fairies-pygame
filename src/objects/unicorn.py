@@ -1,5 +1,5 @@
 from .baseEntity import BaseEntity
-from .sprite_factory import create_unicorn_sprite
+from ..helpers.spriteFactory import create_unicorn_sprite
 import pygame
 
 
@@ -17,7 +17,7 @@ class Unicorn(BaseEntity):
     # Bar display settings
     BAR_HEIGHT = 8
     BAR_SPACING = 2
-    BAR_OFFSET_Y = -25  # Position bars above the sprite
+    BAR_OFFSET_Y = -45  # Position bars above the sprite
     
     # Colors for each need bar (stat letter, bar color)
     NEED_BAR_COLORS = {
@@ -52,6 +52,9 @@ class Unicorn(BaseEntity):
         self.horn_color = horn_color
         self.use_procedural = use_procedural
         self.happiness = 100
+
+        # Font for the stat letter
+        self.font = pygame.font.Font(None, 12)
         
         # Need variables - start at 0 (no need), increase over time up to MAX_NEED_VALUE
         # Higher value = more urgent need
@@ -144,15 +147,12 @@ class Unicorn(BaseEntity):
         Args:
             surface: The pygame surface to draw on
         """
-        # Font for the stat letter
-        font = pygame.font.Font(None, 12)
-        
         # Get the sprite width
         sprite_width = self.rect.width
         
         # Starting Y position for bars (above the sprite)
         start_y = self.rect.top + self.BAR_OFFSET_Y
-        
+        (255, 255, 255)
         # Order: love, play, food, sleep
         needs = [
             ('love', self.love_need),
@@ -167,7 +167,7 @@ class Unicorn(BaseEntity):
             color, letter = self.NEED_BAR_COLORS[need_name]
             
             # Draw the letter to the left of the bar
-            letter_surface = font.render(letter, True, color)
+            letter_surface = self.font.render(letter, True, color)
             letter_rect = letter_surface.get_rect()
             letter_rect.left = self.rect.left - 12
             letter_rect.centery = current_y + self.BAR_HEIGHT // 2
